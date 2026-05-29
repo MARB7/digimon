@@ -1,0 +1,68 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-title>
+      DigiDex
+    </ion-title>
+  </ion-toolbar>
+  <ion-toolbar color="primary">
+    <ion-searchbar
+      [(ngModel)]="searchText"
+      placeholder="Buscar Digimon..."
+      animated="true"
+      showCancelButton="focus"
+      cancelButtonText="Cancelar">
+    </ion-searchbar>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+
+  <!-- Módulo D: Pull-to-Refresh con ion-refresher -->
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content
+      pullingIcon="chevron-down-circle-outline"
+      pullingText="Desliza para recargar..."
+      refreshingSpinner="circles"
+      refreshingText="Actualizando DigiDex...">
+    </ion-refresher-content>
+  </ion-refresher>
+
+  <!-- Módulo A: Spinner de carga mientras la API responde -->
+  <div class="loading-container" *ngIf="isLoading">
+    <ion-spinner name="crescent" color="primary"></ion-spinner>
+    <p>Cargando DigiDex...</p>
+    <!-- Skeleton text para retroalimentación visual adicional -->
+    <ion-list>
+      <ion-item *ngFor="let skeleton of [1,2,3,4,5,6]">
+        <ion-avatar slot="start">
+          <ion-skeleton-text [animated]="true" style="width: 100%; height: 100%;"></ion-skeleton-text>
+        </ion-avatar>
+        <ion-label>
+          <h2><ion-skeleton-text [animated]="true" style="width: 60%;"></ion-skeleton-text></h2>
+          <p><ion-skeleton-text [animated]="true" style="width: 40%;"></ion-skeleton-text></p>
+        </ion-label>
+      </ion-item>
+    </ion-list>
+  </div>
+
+  <!-- Módulo B: Listado principal con ion-list, ion-item, ion-avatar -->
+  <ion-list *ngIf="!isLoading">
+    <ion-item *ngFor="let digimon of digimons | filterDigimon: searchText" lines="full">
+      <ion-avatar slot="start">
+        <img [src]="digimon.image" [alt]="digimon.name" loading="lazy" />
+      </ion-avatar>
+      <ion-label>
+        <h2><strong>{{ digimon.name }}</strong></h2>
+        <p>Nivel: {{ digimon.level }}</p>
+      </ion-label>
+      <ion-note slot="end" color="medium">#{{ digimon.id }}</ion-note>
+    </ion-item>
+  </ion-list>
+
+  <!-- Mensaje cuando no hay resultados en la búsqueda -->
+  <div class="no-results" *ngIf="!isLoading && (digimons | filterDigimon: searchText).length === 0">
+    <ion-icon name="search-outline" size="large" color="medium"></ion-icon>
+    <p>No se encontraron Digimons con ese nombre.</p>
+  </div>
+
+</ion-content>
